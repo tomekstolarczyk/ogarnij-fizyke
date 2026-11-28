@@ -1,5 +1,6 @@
 import SubscribeButton from "@/components/SubscribeButton";
 import type { Video } from "@/data/topics";
+import { videoKinds } from "@/lib/youtube";
 
 // Settings of the YouTube player, sent in its URL (?hl=pl&rel=0...)
 // No autoplay on purpose: YouTube doesn't count autoplayed embeds as views
@@ -14,14 +15,16 @@ const playerParams = new URLSearchParams({
   playsinline: "1", // iPhone: play inside the page, not forced full screen
 }).toString();
 
-// One YouTube video with its title below: the regular youtube.com embedded
-// player (not youtube-nocookie.com: logged-in viewers get personalized ads,
-// which pay the channel more). It shows its own thumbnail and play button.
+// One YouTube video in a big rounded card, with its kind and title below: the
+// regular youtube.com embedded player (not youtube-nocookie.com: logged-in
+// viewers get personalized ads, which pay the channel more). It shows its own
+// thumbnail and play button.
 export default function VideoEmbed({ video }: { video: Video }) {
+  const kind = videoKinds[video.kind];
   return (
-    <figure className="flex flex-col gap-2.5">
-      {/* bg-black: no light flash while the player loads */}
-      <div className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-black">
+    <figure>
+      {/* bg-ink: no light flash while the player loads */}
+      <div className="relative aspect-video overflow-hidden rounded-3xl bg-ink ring-1 ring-ink/10 lift">
         <iframe
           src={`https://www.youtube.com/embed/${video.youtubeId}?${playerParams}`}
           title={video.title}
@@ -31,9 +34,12 @@ export default function VideoEmbed({ video }: { video: Video }) {
         />
       </div>
       {/* Title on the left, subscribe on the right, like under a YouTube
-          video. flex-wrap: on a narrow phone the button drops below the title */}
-      <figcaption className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <span className="text-[15px] leading-snug font-medium">{video.title}</span>
+          video. basis-72 + wrap: on a narrow phone the button drops below */}
+      <figcaption className="mt-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <span className="min-w-0 flex-1 basis-72">
+          <span className={`block text-xs font-bold tracking-wider uppercase ${kind.className}`}>{kind.label}</span>
+          <span className="mt-1 block text-xl leading-snug font-semibold text-balance">{video.title}</span>
+        </span>
         <SubscribeButton />
       </figcaption>
     </figure>

@@ -3,7 +3,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import ComingSoon from "@/components/ComingSoon";
 import LessonList from "@/components/LessonList";
-import SectionHeading from "@/components/SectionHeading";
 import TopicExercises from "@/components/TopicExercises";
 import TopicNotes from "@/components/TopicNotes";
 import TopicTabs, { type TabBadges, type TopicMode } from "@/components/TopicTabs";
@@ -12,23 +11,17 @@ import type { Topic, Video } from "@/data/topics";
 
 type Props = {
   topic: Topic;
+  number: string; // "01": computed on the server, so the course list stays there
   // The book chapter, already rendered on the server (null = not written yet).
   // A client component can't run the Markdown/KaTeX code without shipping it
   // to the browser, so the server renders it and passes the finished result in.
   book: ReactNode | null;
 };
 
-// Headings of the non-video panels
-const panelTitles: Record<Exclude<TopicMode, "films">, { label: string; title: string }> = {
-  book: { label: "książka", title: "Rozdział w książce" },
-  notes: { label: "notatki i wzory", title: "Odręczne notatki i wzory" },
-  exercises: { label: "zadania", title: "Lista zadań z arkuszy CKE" },
-};
-
 // The interactive part of a topic page: the main panel (a video, the book,
 // notes or exercises), the sticker tabs that switch it, and the lesson list.
 // "use client" because it remembers what's open (state) and reacts to clicks.
-export default function TopicCourse({ topic, book }: Props) {
+export default function TopicCourse({ topic, number, book }: Props) {
   const lessons = topic.videos.filter((v) => v.kind !== "full");
   const full = topic.videos.filter((v) => v.kind === "full");
 
@@ -83,47 +76,62 @@ export default function TopicCourse({ topic, book }: Props) {
   return (
     // Phone: tabs, panel, lesson list stacked. Desktop (lg): panel on the left,
     // a sticky sidebar with the tabs and the lesson list on the right.
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-8">
       <div className="min-w-0">
         <TopicTabs
           active={mode}
           badges={badges}
           onSelect={selectMode}
-          className="mb-6 grid grid-cols-4 lg:hidden"
+          className="mb-5 grid grid-cols-4 lg:hidden"
         />
 
-        {/* scroll-mt-20: scrolling to the panel stops below the sticky header */}
-        <div ref={panelRef} className="scroll-mt-20">
+        {/* scroll-mt-24: scrolling to the panel stops below the sticky header */}
+        <div ref={panelRef} className="scroll-mt-24">
           {mode === "films" &&
             (video ? (
-              <div className="flex flex-col gap-4">
+              <div>
                 {/* key: a new video = a fresh player, not the old one reused */}
                 <VideoEmbed key={video.youtubeId} video={video} />
+
                 {lessonIndex >= 0 && (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-mono text-xs text-muted">
-                      lekcja {lessonIndex + 1} z {lessons.length}
-                    </span>
-                    <span className="ml-auto flex gap-2">
-                      {previousLesson && (
-                        <button
-                          type="button"
-                          onClick={() => playVideo(previousLesson)}
-                          className="rounded-full border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
-                        >
-                          ← poprzednia
-                        </button>
-                      )}
-                      {nextLesson && (
-                        <button
-                          type="button"
-                          onClick={() => playVideo(nextLesson)}
-                          className="rounded-full border border-accent bg-accent/10 px-4 py-2 text-sm font-semibold transition-colors hover:bg-accent/20"
-                        >
-                          następna lekcja →
-                        </button>
-                      )}
-                    </span>
+                  <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-ink/10 bg-surface p-2.5 pl-4">
+                    <div className="flex min-w-44 flex-1 items-center gap-3">
+                      <span className="text-sm font-medium whitespace-nowrap text-muted">
+                        lekcja <b className="text-foreground">{lessonIndex + 1}</b> z {lessons.length}
+                      </span>
+                      {/* How far into the topic you are */}
+                      <span
+                        role="progressbar"
+                        aria-label="Postęp w dziale"
+                        aria-valuemin={1}
+                        aria-valuemax={lessons.length}
+                        aria-valuenow={lessonIndex + 1}
+                        className="h-2 flex-1 overflow-hidden rounded-full bg-background ring-1 ring-ink/10"
+                      >
+                        <span
+                          className="block h-full rounded-full bg-brand transition-all"
+                          style={{ width: `${((lessonIndex + 1) / lessons.length) * 100}%` }}
+                        />
+                      </span>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={!previousLesson}
+                        onClick={() => previousLesson && playVideo(previousLesson)}
+                        className="min-h-11 rounded-full border-2 border-ink/10 px-4 text-sm font-semibold transition hover:border-ink/40 disabled:pointer-events-none disabled:opacity-35"
+                      >
+                        ← poprzednia
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!nextLesson}
+                        onClick={() => nextLesson && playVideo(nextLesson)}
+                        className="min-h-11 rounded-full border-2 border-ink bg-brand px-5 text-sm font-bold sticker transition hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-35"
+                      >
+                        następna lekcja →
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -136,24 +144,29 @@ export default function TopicCourse({ topic, book }: Props) {
               and switching is instant. (The video panel above is different:
               it's removed when closed, so a playing video stops.) */}
           <div hidden={mode !== "book"}>
-            <SectionHeading {...panelTitles.book} />
-            {book ?? (
+            {book ? (
+              // A page of the book: chapter number and title in the serif of
+              // the thumbnails, like a printed chapter opening
+              <article className="rounded-3xl border border-ink/10 bg-paper px-6 py-9 lift sm:px-14 sm:py-14">
+                <p className="text-xs font-bold tracking-wider text-muted uppercase">Rozdział {number}</p>
+                <h2 className="mt-2 font-serif text-[2.6rem] leading-none font-bold">{topic.name}</h2>
+                <div className="mt-8">{book}</div>
+              </article>
+            ) : (
               <ComingSoon text="Piszę ten rozdział: cała teoria działu opisana po ludzku, z intuicją i wzorami." />
             )}
           </div>
           <div hidden={mode !== "notes"}>
-            <SectionHeading {...panelTitles.notes} />
             <TopicNotes topic={topic} />
           </div>
           <div hidden={mode !== "exercises"}>
-            <SectionHeading {...panelTitles.exercises} />
             <TopicExercises topic={topic} onShowSolution={playById} />
           </div>
         </div>
       </div>
 
       {/* Sticky sidebar on desktop; max-h + flex lets the lesson list scroll inside it */}
-      <aside className="flex flex-col gap-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)]">
+      <aside className="flex flex-col gap-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)]">
         <TopicTabs
           active={mode}
           badges={badges}

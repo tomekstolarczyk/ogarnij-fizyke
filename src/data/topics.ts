@@ -66,6 +66,10 @@ export type Exercise = {
 export type Topic = {
   slug: string; // used in the URL: /dzialy/<slug>
   name: string; // shown to the user
+  emoji: string; // the topic's sticker: course cards, "coming soon" covers
+  // One or two sentences under the topic's title. *word* is printed in the
+  // serif italic of the thumbnails, for emphasis
+  description: string;
   group: Group;
   position: { x: number; y: number }; // node center on the map, in px
   requires: string[]; // slugs of topics to learn first (incoming edges)
@@ -83,6 +87,9 @@ export const topics: Topic[] = [
   {
     slug: "kinematyka",
     name: "Kinematyka",
+    emoji: "✈️",
+    description:
+      "Jak coś się porusza: gdzie jest, jak szybko jedzie i jak zmienia się jego prędkość. Na razie nie pytamy *dlaczego*, to będzie dynamika.",
     group: "fundamentals",
     position: { x: 140, y: 260 },
     requires: [],
@@ -159,6 +166,9 @@ export const topics: Topic[] = [
   {
     slug: "dynamika",
     name: "Dynamika",
+    emoji: "🚀",
+    description:
+      "Dlaczego coś się porusza: siły i zasady dynamiki Newtona, tarcie, opór i pęd.",
     group: "fundamentals",
     position: { x: 340, y: 170 },
     requires: ["kinematyka"],
@@ -220,6 +230,9 @@ export const topics: Topic[] = [
   {
     slug: "praca-moc-energia",
     name: "Praca, moc, energia",
+    emoji: "⚡",
+    description:
+      "Praca, moc i energia, zasada zachowania energii i zderzenia. Często *najkrótsza* droga do wyniku.",
     group: "fundamentals",
     position: { x: 540, y: 80 },
     requires: ["dynamika"],
@@ -268,6 +281,9 @@ export const topics: Topic[] = [
   {
     slug: "bryla-sztywna",
     name: "Bryła sztywna",
+    emoji: "🎡",
+    description:
+      "Gdy ciało się obraca: środek masy, moment siły, moment bezwładności, toczenie i równowaga.",
     group: "complexMotion",
     position: { x: 980, y: 60 },
     requires: ["praca-moc-energia"],
@@ -314,6 +330,9 @@ export const topics: Topic[] = [
   {
     slug: "drgania",
     name: "Drgania",
+    emoji: "🕰️",
+    description:
+      "Ruch, który się powtarza: ciężarek na sprężynie, wahadło i ruch harmoniczny.",
     group: "complexMotion",
     position: { x: 980, y: 220 },
     requires: ["praca-moc-energia"],
@@ -326,6 +345,9 @@ export const topics: Topic[] = [
   {
     slug: "grawitacja",
     name: "Grawitacja",
+    emoji: "🍎",
+    description:
+      "Prawo powszechnego ciążenia, pole grawitacyjne, orbity i prędkości kosmiczne.",
     group: "interactions",
     position: { x: 100, y: 450 },
     requires: ["praca-moc-energia"],
@@ -347,6 +369,9 @@ export const topics: Topic[] = [
   {
     slug: "elektrostatyka",
     name: "Elektrostatyka",
+    emoji: "🎈",
+    description:
+      "Ładunki i prawo Coulomba, pole i potencjał elektryczny, kondensatory.",
     group: "interactions",
     position: { x: 120, y: 620 },
     requires: ["praca-moc-energia"],
@@ -357,6 +382,9 @@ export const topics: Topic[] = [
   {
     slug: "magnetyzm",
     name: "Magnetyzm",
+    emoji: "🧲",
+    description:
+      "Pole magnetyczne i to, jak działa na ładunki i przewodniki z prądem.",
     group: "interactions",
     position: { x: 330, y: 600 },
     requires: ["praca-moc-energia"],
@@ -367,6 +395,9 @@ export const topics: Topic[] = [
   {
     slug: "indukcja-i-prad-zmienny",
     name: "Indukcja elektromagnetyczna i prąd zmienny",
+    emoji: "💡",
+    description:
+      "Jak zmienne pole magnetyczne wytwarza prąd: prawo Faradaya, reguła Lenza, transformator i prąd zmienny.",
     group: "interactions",
     position: { x: 240, y: 770 },
     requires: ["elektrostatyka", "magnetyzm"],
@@ -379,6 +410,9 @@ export const topics: Topic[] = [
   {
     slug: "termodynamika",
     name: "Termodynamika",
+    emoji: "🔥",
+    description:
+      "Ciepło i temperatura, gaz doskonały, przemiany gazowe i zasady termodynamiki.",
     group: "macroMicro",
     position: { x: 820, y: 520 },
     requires: ["praca-moc-energia"],
@@ -389,6 +423,9 @@ export const topics: Topic[] = [
   {
     slug: "hydrostatyka",
     name: "Hydrostatyka",
+    emoji: "🚢",
+    description:
+      "Ciśnienie w cieczach i gazach, prawo Pascala i siła wyporu.",
     group: "macroMicro",
     position: { x: 440, y: 470 },
     requires: ["praca-moc-energia"],
@@ -399,6 +436,9 @@ export const topics: Topic[] = [
   {
     slug: "prad-staly",
     name: "Prąd stały",
+    emoji: "🔋",
+    description:
+      "Napięcie, natężenie i opór, prawa Ohma i Kirchhoffa, obwody elektryczne.",
     group: "macroMicro",
     position: { x: 640, y: 620 },
     requires: ["praca-moc-energia"],
@@ -409,6 +449,9 @@ export const topics: Topic[] = [
   {
     slug: "fale-mechaniczne",
     name: "Fale mechaniczne",
+    emoji: "🌊",
+    description:
+      "Fale na wodzie i dźwięk: długość, częstotliwość, interferencja i efekt Dopplera.",
     group: "macroMicro",
     position: { x: 980, y: 420 },
     requires: ["praca-moc-energia", "drgania"],
@@ -419,6 +462,9 @@ export const topics: Topic[] = [
   {
     slug: "fale-em-i-optyka",
     name: "Fale elektromagnetyczne i optyka",
+    emoji: "🌈",
+    description:
+      "Światło jako fala: odbicie, załamanie, soczewki, interferencja i dyfrakcja.",
     group: "macroMicro",
     position: { x: 480, y: 770 },
     requires: ["indukcja-i-prad-zmienny"],
@@ -431,6 +477,9 @@ export const topics: Topic[] = [
   {
     slug: "fizyka-atomowa",
     name: "Fizyka atomowa",
+    emoji: "⚛️",
+    description:
+      "Budowa atomu, widma, efekt fotoelektryczny i dualizm korpuskularno-falowy.",
     group: "quantum",
     position: { x: 1450, y: 770 },
     requires: ["fale-em-i-optyka"],
@@ -441,6 +490,9 @@ export const topics: Topic[] = [
   {
     slug: "fizyka-jadrowa",
     name: "Fizyka jądrowa",
+    emoji: "☢️",
+    description:
+      "Jądro atomowe, promieniotwórczość, energia wiązania, rozszczepienie i synteza.",
     group: "quantum",
     position: { x: 1650, y: 640 },
     requires: ["fizyka-atomowa"],
@@ -453,6 +505,9 @@ export const topics: Topic[] = [
   {
     slug: "fizyka-relatywistyczna",
     name: "Elementy fizyki relatywistycznej",
+    emoji: "🌌",
+    description:
+      "Co się dzieje przy prędkościach bliskich prędkości światła i skąd się bierze E = mc².",
     group: "relativistic",
     position: { x: 1450, y: -200 },
     requires: ["praca-moc-energia"],

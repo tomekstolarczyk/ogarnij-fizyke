@@ -8,7 +8,7 @@ import {
 } from "@/data/topics";
 import { islandPath, type Rect } from "@/lib/islandShape";
 
-const INK = "#1c1917";
+const INK = "#17181c"; // --color-ink (SVG attributes need plain colors)
 const ISLAND_PADDING = 90; // px between the outer tiles and the coast
 
 // Size fallback until React Flow has measured the tile
@@ -79,18 +79,19 @@ type WorldLabelProps = {
   rects: Rect[];
 };
 
-// Big world name on the dark "sea" above the island's top-left corner
+// Big world name above the island's top-left corner: an ink sticker in the
+// world's color (pastel text alone would vanish on the cream paper)
 function WorldLabel({ world, rects }: WorldLabelProps) {
   if (rects.length === 0) return null;
   const left = Math.min(...rects.map((r) => r.center.x - r.width / 2));
   const top = Math.min(...rects.map((r) => r.center.y - r.height / 2));
   return (
     <p
-      className="pointer-events-none absolute -z-10 whitespace-nowrap text-3xl font-black uppercase tracking-tight"
+      className="pointer-events-none absolute -z-10 -rotate-2 rounded-xl border-[3px] border-ink px-4 py-1 font-display text-3xl font-extrabold tracking-tight whitespace-nowrap text-ink uppercase shadow-[4px_4px_0_var(--color-ink)]"
       style={{
         left: left - 40,
         top: top - ISLAND_PADDING - 70,
-        color: worlds[world].color,
+        backgroundColor: worlds[world].color,
       }}
     >
       {worlds[world].name}

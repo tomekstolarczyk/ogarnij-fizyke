@@ -1,9 +1,9 @@
 // Dashed placeholder for a part of the course that isn't ready yet,
-// in the same style as the "wkrótce" cards on the landing page
+// with the same ink "wkrótce" pill as the cards on the landing page
 export default function ComingSoon({ text }: { text: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-dashed border-border bg-surface/60 px-5 py-6 text-muted">
-      <span className="rounded-full border border-border px-2.5 py-1 font-mono text-xs">
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed border-ink/15 bg-surface/70 px-5 py-6 text-muted">
+      <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-background">
         wkrótce
       </span>
       <span>{text}</span>

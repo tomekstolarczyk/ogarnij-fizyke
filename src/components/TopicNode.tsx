@@ -26,7 +26,7 @@ export default function TopicNode({ data, dragging }: NodeProps<TopicNodeType>) 
         }`}
         style={{ backgroundColor: group.color }}
       >
-        <p className="font-mono text-[10px] uppercase tracking-wider opacity-60">
+        <p className="text-[10px] font-bold tracking-wider uppercase opacity-60">
           {group.name}
         </p>
         <p className="mt-0.5 text-sm font-bold leading-tight">{topic.name}</p>

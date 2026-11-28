@@ -30,9 +30,10 @@ import {
 type MapNode = TopicNodeType | BranchNodeType;
 
 // SVG arrowheads need plain colors, not CSS variables
-const INK = "#1c1917"; // arrows on an island
-const BRIDGE = "#a3a3a3"; // dashed arrows over the sea, between worlds
-const BRIDGE_ACTIVE = "#ffffff";
+const INK = "#17181c"; // arrows on an island (--color-ink)
+const BRIDGE = "#9a9486"; // dashed pencil arrows over the paper, between worlds (--color-ghost-line)
+const BRIDGE_ACTIVE = INK;
+const GRID = "rgb(51 84 209 / 0.09)"; // squared paper under the map, like bg-grid
 
 // Defined outside the component, so React Flow gets the same objects on every render
 const nodeTypes = { topic: TopicNode, branch: BranchNode };
@@ -201,26 +202,22 @@ export default function PhysicsMap() {
       fitViewOptions={{ padding: 0.2 }}
       minZoom={0.15}
       maxZoom={2}
-      colorMode="dark"
+      colorMode="light"
       className="[--xy-background-color:transparent]"
     >
       <MapIslands nodes={nodes} />
-      <Background
-        variant={BackgroundVariant.Dots}
-        gap={28}
-        size={1.5}
-        color="#2a2a2a"
-      />
+      {/* The map is drawn on squared paper; the grid moves and zooms with it */}
+      <Background variant={BackgroundVariant.Lines} gap={28} lineWidth={1} color={GRID} />
       <Panel position="top-left" className="pointer-events-none">
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-          Cała <span className="text-accent">fizyka</span>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Cała <span className="font-serif font-semibold italic">fizyka.</span>
         </h1>
         {/* The panel ignores the mouse (so you can drag the map under it);
             the switch turns it back on for itself */}
         <div className="pointer-events-auto mt-2.5">
           <CourseViewSwitch active="map" />
         </div>
-        <p className="mt-2.5 font-mono text-xs text-muted">
+        <p className="mt-2.5 -rotate-1 font-hand text-xl leading-tight font-bold text-pen-blue">
           kliknij dział, żeby go otworzyć · złap kafelek i szarpnij · przybliżaj kółkiem albo palcami
         </p>
       </Panel>

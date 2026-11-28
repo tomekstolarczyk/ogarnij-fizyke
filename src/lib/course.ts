@@ -1,4 +1,6 @@
-import { topics, type Topic } from "@/data/topics";
+import { topics, type Topic, type Video } from "@/data/topics";
+import { hasChapter } from "@/lib/book";
+import { pluralize } from "@/lib/polish";
 
 // The course is the topics array read top to bottom. The prerequisites form a
 // DAG, so a valid course order is a topological order of it: every topic comes
@@ -58,4 +60,27 @@ export function isRecorded(topic: Topic): boolean {
 
 export function topicHref(topic: Topic): string {
   return `/dzialy/${topic.slug}`;
+}
+
+// The lessons to click through, in order ("full" videos stand apart)
+export function lessonsOf(topic: Topic): Video[] {
+  return topic.videos.filter((video) => video.kind !== "full");
+}
+
+// "The whole topic in one video", if there is one
+export function fullVideoOf(topic: Topic): Video | undefined {
+  return topic.videos.find((video) => video.kind === "full");
+}
+
+// The video whose thumbnail stands for the whole topic on cards
+export function coverVideo(topic: Topic): Video | undefined {
+  return fullVideoOf(topic) ?? topic.videos[0];
+}
+
+// "13 filmów · rozdział książki"; "wkrótce na kanale" before the first video
+export function topicSummary(topic: Topic): string {
+  if (!isRecorded(topic)) return "wkrótce na kanale";
+  const parts = [pluralize(topic.videos.length, "film", "filmy", "filmów")];
+  if (hasChapter(topic.slug)) parts.push("rozdział książki");
+  return parts.join(" · ");
 }

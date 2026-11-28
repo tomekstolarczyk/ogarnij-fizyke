@@ -48,10 +48,7 @@ export default function TopicTabs({ active, badges, onSelect, className }: Props
                 : "shadow-[3px_3px_0_var(--color-ink)] hover:-translate-y-0.5 hover:shadow-[4px_5px_0_var(--color-ink)]"
             }`}
           >
-            <span
-              aria-hidden="true"
-              className="text-2xl group-hover:motion-safe:animate-wiggle sm:text-3xl"
-            >
+            <span aria-hidden="true" className="text-2xl group-hover:motion-safe:animate-wiggle sm:text-3xl">
               {tab.emoji}
             </span>
             <span className="text-xs leading-tight font-bold sm:text-sm">
@@ -61,10 +58,8 @@ export default function TopicTabs({ active, badges, onSelect, className }: Props
 
             {/* Badge in the corner, like a small sticker on the sticker */}
             <span
-              className={`absolute -top-2 -right-1.5 rounded-full border px-1.5 font-mono text-[10px] leading-4 ${
-                badge === null
-                  ? "border-border bg-surface text-muted"
-                  : "border-ink bg-paper text-ink"
+              className={`absolute -top-2 -right-1.5 rounded-full border px-1.5 text-[10px] leading-4 font-bold ${
+                badge === null ? "border-ink/20 bg-surface text-muted" : "border-ink bg-paper"
               }`}
             >
               {badge ?? "wkrótce"}

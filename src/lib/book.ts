@@ -18,3 +18,8 @@ export function getChapter(slug: string): string | null {
   if (!fs.existsSync(file)) return null;
   return fs.readFileSync(file, "utf-8");
 }
+
+// Is the chapter written yet? (for "rozdział książki" on the course cards)
+export function hasChapter(slug: string): boolean {
+  return fs.existsSync(path.join(BOOK_DIR, `${slug}.md`));
+}

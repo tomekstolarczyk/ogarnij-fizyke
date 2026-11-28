@@ -1,3 +1,6 @@
+// The site's own address: link previews, sitemap and robots.txt need full URLs
+export const siteUrl = "https://ogarnijfizyke.pl";
+
 // External links used across the site (header, footer)
 export const siteLinks = {
   youtube: "https://www.youtube.com/@tomekstolarczykk",
@@ -9,9 +12,9 @@ export const siteLinks = {
 
 // Channel numbers shown on the landing page; update by hand from YouTube Studio
 export const channelStats = {
-  subscribers: "3,47 tys.",
-  videos: 42,
-  latestVideo: "Grawitacja 2: pole centralne vs jednorodne",
+  subscribers: "3,71 tys.",
+  videos: 45,
+  hours: "10+ h", // theory and exercises together, roughly
 };
 
 export type MenuItem = {
@@ -20,7 +23,15 @@ export type MenuItem = {
   href?: string; // no href = page not ready yet, shown as "wkrótce"
 };
 
-// Side menu entries, in display order (numbers 01, 02... come from the order)
+// Links in the header on wide screens (on phones the menu below takes over)
+export const headerLinks: { label: string; href?: string }[] = [
+  { label: "Cała fizyka", href: "/dzialy" },
+  { label: "Matura 2027", href: "/matura-2027" },
+  { label: "O mnie", href: "/#o-mnie" },
+  { label: "Notatki" },
+];
+
+// Menu entries on phones, in display order (numbers 01, 02... come from the order)
 export const menuItems: MenuItem[] = [
   {
     label: "O mnie",

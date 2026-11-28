@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function MapPage() {
   return (
-    // Full screen below the sticky header (h-14 = 3.5rem)
-    <div className="h-[calc(100dvh-3.5rem)]">
+    // Full screen below the sticky header (h-16 = 4rem)
+    <div className="h-[calc(100dvh-4rem)]">
       <PhysicsMap />
     </div>
   );

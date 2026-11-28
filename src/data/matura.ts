@@ -15,8 +15,13 @@ export const matura = {
   time: "9:00",
   durationMinutes: 180,
   maxPoints: 60, // from CKE's physics informator (od roku 2024/2025)
+  tasks: "23–33", // number of tasks in the sheet, same source
   results: "9 lipca", // results day, same year
 };
+
+// The formula sheet you get at the exam (linked from the landing page too)
+export const formulaSheetUrl =
+  "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informatory/wybrane_wzory_stale_fizykochemiczne_EM2023.pdf";
 
 export type CkeLink = {
   title: string;
@@ -39,7 +44,7 @@ export const ckeLinks: CkeLink[] = [
   {
     title: "Karta wzorów (PDF)",
     description: "„Wybrane wzory i stałe fizykochemiczne”: tę samą dostaniesz na egzaminie.",
-    href: "https://cke.gov.pl/images/_EGZAMIN_MATURALNY_OD_2023/Informatory/wybrane_wzory_stale_fizykochemiczne_EM2023.pdf",
+    href: formulaSheetUrl,
   },
   {
     title: "Arkusze z poprzednich lat",
