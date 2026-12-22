@@ -14,7 +14,7 @@ export function slugify(text: string): string {
 }
 
 // The "## " sections of a Markdown text, for a table of contents. The ids are
-// the same ones BookChapter gives those headings on the page.
+// the same ones Prose gives those headings on the page.
 export function sectionsOf(markdown: string): { id: string; title: string }[] {
   return [...markdown.matchAll(/^## (.+)$/gm)].map((match) => {
     const title = match[1].trim();
@@ -23,8 +23,7 @@ export function sectionsOf(markdown: string): { id: string; title: string }[] {
 }
 
 // The plain text of a heading's children as react-markdown passes them: a
-// string, or an array of strings and elements. Text inside elements (bold,
-// math) is skipped; our headings are plain text.
+// string, or an array of strings and elements. Text inside elements (bold) is skipped; our headings are plain text.
 export function textOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(textOf).join("");

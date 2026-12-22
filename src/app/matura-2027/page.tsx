@@ -1,122 +1,100 @@
 import type { Metadata } from "next";
-import BookChapter from "@/components/BookChapter";
-import ComingSoon from "@/components/ComingSoon";
-import FinalCta from "@/components/FinalCta";
-import MaturaCountdown from "@/components/MaturaCountdown";
-import MaturaFacts from "@/components/MaturaFacts";
-import SectionHeading from "@/components/SectionHeading";
-import TableOfContents from "@/components/TableOfContents";
+import Contents from "@/components/guide/Contents";
+import { DaysLeft } from "@/components/landing/Countdown";
+import Button from "@/components/ui/Button";
+import PageHeader from "@/components/ui/PageHeader";
+import Prose from "@/components/ui/Prose";
+import SectionTitle from "@/components/ui/SectionTitle";
 import { ckeLinks, matura } from "@/data/matura";
 import { getPageContent } from "@/lib/content";
 import { sectionsOf } from "@/lib/slug";
 
-// Title and description worded like what people type into Google
+// Worded like what people type into Google
 export const metadata: Metadata = {
-  title: `Matura z fizyki ${matura.year}: wszystko, co musisz wiedzieć · Ogarnij Fizykę`,
-  description: `Kiedy jest matura z fizyki ${matura.year}, jak wygląda arkusz, za co są punkty, jaki kalkulator, karta wzorów, arkusze CKE i jak się przygotować.`,
+  title: `Matura z fizyki ${matura.year}: wszystko, co musisz wiedzieć`,
+  description: `Kiedy jest matura z fizyki ${matura.year}, jak wygląda arkusz, za co są punkty, jaki kalkulator możesz mieć, karta wzorów i jak się przygotować.`,
+  alternates: { canonical: "/matura-2027" },
 };
 
-// "Co musisz wiedzieć do matury": the matura guide, meant to be found on
-// Google and to send people on to the course. The long text comes from
-// Markdown (same renderer as the book); this file adds the parts that need
-// code: the countdown, the fact tiles, the table of contents and the links.
+const facts = [
+  { number: matura.day, text: `${matura.weekday}, godzina ${matura.time}` },
+  { number: `${matura.durationMinutes} minut`, text: "na cały arkusz" },
+  { number: `${matura.maxPoints} punktów`, text: `za ${matura.tasks} zadania` },
+  { number: matura.results, text: "wyniki" },
+];
+
+// The matura guide, meant to be found on Google and to send people on to the
+// course. The long text is Tomek's, in src/content/pages/matura-2027.md.
 export default function MaturaPage() {
   const guide = getPageContent("matura-2027");
-  // Sections of the guide, plus the two sections this file adds at the end
-  const sections = [
-    ...sectionsOf(guide),
-    { id: "cke", title: "Oficjalne materiały CKE" },
-    { id: "planer", title: "Planer nauki" },
-  ];
+  const sections = [...sectionsOf(guide), { id: "cke", title: "Oficjalne materiały CKE" }];
 
   return (
     <>
-      {/* The blackboard: what the page is about, days left and the key facts */}
-      <section className="relative isolate overflow-hidden bg-board text-chalk">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[radial-gradient(rgb(255_255_255/0.06)_1px,transparent_1px)] bg-size-[22px_22px]"
-        />
-        <div aria-hidden="true" className="absolute -top-40 -right-40 -z-10 size-136 rounded-full bg-brand/10 blur-3xl" />
+      <PageHeader title={`Matura z fizyki *${matura.year}.*`}>
+        <p>
+          Wszystko, co musisz wiedzieć, na jednej stronie. Zostało Ci <DaysLeft className="font-semibold text-foreground" />.
+        </p>
+      </PageHeader>
 
-        <div className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-20">
-          <p className="inline-flex rounded-full bg-chalk px-3 py-1 text-xs font-bold tracking-wider text-ink uppercase">
-            Przewodnik · matura {matura.year}
-          </p>
-          <h1 className="mt-5 max-w-4xl font-display text-[clamp(2.3rem,6vw,4.4rem)] leading-none font-extrabold tracking-[-0.04em]">
-            Matura z fizyki {matura.year}:{" "}
-            <span className="font-serif font-semibold tracking-[-0.02em] italic">wszystko, co musisz wiedzieć</span>
-          </h1>
-          <div className="mt-12">
-            <MaturaCountdown variant="big">
-              <p className="mt-3 text-chalk/70">
-                {matura.weekday}, {matura.day} {matura.year} · godz. {matura.time}
-              </p>
-              <p className="mt-4 -rotate-2 font-hand text-[32px] leading-none font-bold text-marker-yellow">
-                spokojnie, zdążysz ;)
-              </p>
-            </MaturaCountdown>
+      <dl className="container-page grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-x-10 lg:grid-cols-4">
+        {facts.map((fact) => (
+          <div key={fact.number} className="flex flex-col border-t border-line-strong pt-4">
+            <dt className="order-2 mt-2 text-[15px] text-muted">{fact.text}</dt>
+            <dd className="headline text-[clamp(1.7rem,3.5vw,3.2rem)] whitespace-nowrap">{fact.number}</dd>
           </div>
-          <div className="mt-14">
-            <MaturaFacts />
-          </div>
-        </div>
-      </section>
+        ))}
+      </dl>
 
-      {/* The guide, laid out like documentation: text on the left, "Na tej
-          stronie" on the right (on phones it folds into a <details> on top) */}
-      <div className="mx-auto grid w-full max-w-6xl gap-x-16 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="min-w-0">
-          {/* <details>: the browser's own fold-out box, no JavaScript */}
-          <details className="mb-10 rounded-2xl border border-ink/10 bg-surface p-3 lg:hidden">
-            <summary className="cursor-pointer list-none px-2 py-1 font-bold [&::-webkit-details-marker]:hidden">
-              Na tej stronie <span aria-hidden="true">↓</span>
-            </summary>
-            <div className="mt-2">
-              <TableOfContents sections={sections} />
+      <div className="container-page mt-20 grid gap-x-16 gap-y-12 sm:mt-28 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <nav aria-label="Spis treści">
+          {/* On phones the list is folded, on wide screens it follows the text */}
+          <details className="border-y border-line-strong lg:hidden">
+            <summary className="flex min-h-14 items-center justify-between font-semibold">Spis treści</summary>
+            <div className="pb-4">
+              <Contents sections={sections} />
             </div>
           </details>
-
-          <SectionHeading label="przewodnik" title="Matura z fizyki krok po kroku" />
-          <BookChapter markdown={guide} />
-
-          <section className="mt-16">
-            <SectionHeading id="cke" label="CKE" title="Oficjalne materiały CKE" />
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {ckeLinks.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex h-full flex-col gap-1.5 rounded-2xl border border-ink/10 bg-surface p-5 lift transition hover:-translate-y-0.5 hover:border-ink/30"
-                  >
-                    <span className="font-bold group-hover:text-accent">
-                      {link.title} <span aria-hidden="true">↗</span>
-                    </span>
-                    <span className="text-sm leading-snug text-muted">{link.description}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="mt-16">
-            <SectionHeading id="planer" label="plan" title="Planer nauki" />
-            <ComingSoon text="Ile czasu na który dział, żeby spokojnie zdążyć przed majem." />
-          </section>
-        </div>
-
-        <aside className="hidden lg:block">
-          <div className="sticky top-24">
-            <p className="px-2 pb-2 text-xs font-bold tracking-wider text-muted uppercase">Na tej stronie</p>
-            <TableOfContents sections={sections} />
+          <div className="sticky top-24 max-lg:hidden">
+            <Contents sections={sections} />
           </div>
-        </aside>
+        </nav>
+        <article>
+          <Prose markdown={guide} />
+        </article>
       </div>
 
-      {/* The point of the page: send people from Google on to the course */}
-      <FinalCta />
+      <section id="cke" className="container-page scroll-mt-20 pt-24 sm:pt-36">
+        <SectionTitle title="Prosto ze *źródła.*" className="mb-10 sm:mb-14">
+          Oficjalne strony i pliki CKE. Jeśli coś się zmieni, tam będzie najpierw.
+        </SectionTitle>
+        <ul className="border-b border-line">
+          {ckeLinks.map((link) => (
+            <li key={link.href} className="border-t border-line">
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group grid items-baseline gap-x-10 gap-y-1.5 py-6 sm:grid-cols-[1.1fr_1fr]"
+              >
+                <span className="headline text-[clamp(1.6rem,3vw,2.5rem)] transition-colors duration-500 group-hover:text-accent">{link.title}</span>
+                <span className="text-lg leading-snug text-pretty text-muted">{link.description}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="container-page py-24 text-center sm:py-40">
+        <h2 className="headline text-[clamp(3rem,9.4vw,9rem)]">
+          Dobra, teraz <span className="accent-serif">fizyka.</span>
+        </h2>
+        <p className="mt-10">
+          <Button href="/dzialy/kinematyka" size="lg">
+            Zacznij od kinematyki
+          </Button>
+        </p>
+      </section>
     </>
   );
 }

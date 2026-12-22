@@ -1,5 +1,5 @@
 import { topics, type Topic, type Video } from "@/data/topics";
-import { hasChapter } from "@/lib/book";
+import { roughly } from "@/lib/duration";
 import { pluralize } from "@/lib/polish";
 
 // The course is the topics array read top to bottom. The prerequisites form a
@@ -39,12 +39,16 @@ export function getTopic(slug: string): Topic {
   return topic;
 }
 
+export function shortName(topic: Topic): string {
+  return topic.short ?? topic.name;
+}
+
 // Module number shown to the user: "01", "02", ...
 export function moduleNumber(topic: Topic): string {
   return String(topics.indexOf(topic) + 1).padStart(2, "0");
 }
 
-// Neighbours in the course order, for the "previous / next" buttons
+// Neighbours in the course order, for the "previous / next" links
 export function courseNeighbours(topic: Topic) {
   const index = topics.indexOf(topic);
   return {
@@ -53,7 +57,7 @@ export function courseNeighbours(topic: Topic) {
   };
 }
 
-// A topic counts as "available" once there's at least one video for it
+// A topic counts as recorded once there's at least one film for it
 export function isRecorded(topic: Topic): boolean {
   return topic.videos.length > 0;
 }
@@ -62,25 +66,29 @@ export function topicHref(topic: Topic): string {
   return `/dzialy/${topic.slug}`;
 }
 
-// The lessons to click through, in order ("full" videos stand apart)
+// Opens the topic with this film in the player (see Lessons.tsx)
+export function filmHref(topic: Topic, video: Video): string {
+  return `${topicHref(topic)}?film=${video.youtubeId}#filmy`;
+}
+
+// The lessons to click through, in order ("full" films stand apart)
 export function lessonsOf(topic: Topic): Video[] {
   return topic.videos.filter((video) => video.kind !== "full");
 }
 
-// "The whole topic in one video", if there is one
+// "The whole topic in one film", if there is one
 export function fullVideoOf(topic: Topic): Video | undefined {
   return topic.videos.find((video) => video.kind === "full");
 }
 
-// The video whose thumbnail stands for the whole topic on cards
-export function coverVideo(topic: Topic): Video | undefined {
-  return fullVideoOf(topic) ?? topic.videos[0];
+// Length of all lessons in seconds. Without the "full" film: it is the same
+// material cut together, counting it would double the number.
+export function secondsOf(list: Topic[]): number {
+  return list.flatMap(lessonsOf).reduce((sum, video) => sum + video.seconds, 0);
 }
 
-// "13 filmów · rozdział książki"; "wkrótce na kanale" before the first video
-export function topicSummary(topic: Topic): string {
-  if (!isRecorded(topic)) return "wkrótce na kanale";
-  const parts = [pluralize(topic.videos.length, "film", "filmy", "filmów")];
-  if (hasChapter(topic.slug)) parts.push("rozdział książki");
-  return parts.join(" · ");
+// One line about the films of a topic: "12 filmów, 3 h 18 min"
+export function filmsSummary(topic: Topic): string {
+  if (!isRecorded(topic)) return "w drodze";
+  return `${pluralize(lessonsOf(topic).length, "film", "filmy", "filmów")}, ${roughly(secondsOf([topic]))}`;
 }

@@ -9,10 +9,9 @@ export const contentType = "image/png";
 
 export default function Image() {
   return linkPreview({
-    eyebrow: `Matura ${matura.year} · 100% za darmo`,
-    eyebrowColor: "#ffd43b",
-    title: "OGarnij fizykę",
-    accent: "do matury.",
-    note: "filmy, książka i zadania ;)",
+    title: "Cała fizyka",
+    accent: `do matury ${matura.year}. Za darmo.`,
+    note: "filmy, notatki i zadania",
+    artefact: "fizyka-atomowa",
   });
 }

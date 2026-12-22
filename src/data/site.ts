@@ -1,7 +1,6 @@
 // The site's own address: link previews, sitemap and robots.txt need full URLs
 export const siteUrl = "https://ogarnijfizyke.pl";
 
-// External links used across the site (header, footer)
 export const siteLinks = {
   youtube: "https://www.youtube.com/@tomekstolarczykk",
   // Same channel, but YouTube opens the "Subscribe?" confirmation right away
@@ -10,45 +9,29 @@ export const siteLinks = {
   github: "https://github.com/tomekstolarczyk/ogarnij-fizyke",
 };
 
-// Channel numbers shown on the landing page; update by hand from YouTube Studio
+// Where people can send money: big green buttons on /wsparcie. While the list
+// is empty, the page says "w drodze". Add a line per portal, for example:
+//   { name: "buycoffee.to", href: "https://buycoffee.to/..." },
+export const supportLinks: { name: string; href: string }[] = [];
+
+// Numbers from the channel, updated by hand from YouTube (last time: 22 December 2026)
 export const channelStats = {
-  subscribers: "3,71 tys.",
-  videos: 45,
-  hours: "10+ h", // theory and exercises together, roughly
+  subscribers: "4 tys.",
+  views: "165 tys.",
 };
 
-export type MenuItem = {
+export type NavLink = {
   label: string;
+  href: string;
   description: string;
-  href?: string; // no href = page not ready yet, shown as "wkrótce"
+  alsoFor?: string; // another page that belongs under this link
 };
 
-// Links in the header on wide screens (on phones the menu below takes over)
-export const headerLinks: { label: string; href?: string }[] = [
-  { label: "Cała fizyka", href: "/dzialy" },
-  { label: "Matura 2027", href: "/matura-2027" },
-  { label: "O mnie", href: "/#o-mnie" },
-  { label: "Notatki" },
-];
-
-// Menu entries on phones, in display order (numbers 01, 02... come from the order)
-export const menuItems: MenuItem[] = [
-  {
-    label: "O mnie",
-    description: "Kim jestem i skąd ten kanał",
-    href: "/#o-mnie",
-  },
-  {
-    label: "Co muszę wiedzieć do matury 2027?",
-    description: "Zasady, informatory CKE, karta wzorów",
-    href: "/matura-2027",
-  },
-  {
-    label: "Cała fizyka",
-    description: "Kurs dział po dziale, jako spis treści albo mapa",
-    href: "/dzialy",
-  },
-  { label: "Notatki i wzory", description: "Notatki do pobrania jako PDF" },
-  { label: "Kontakt", description: "Mail i Instagram" },
-  { label: "Chcesz mnie wesprzeć?", description: "Kliknij tutaj ☕" },
+// Main navigation, in this order in the header and in the phone menu
+export const navLinks: NavLink[] = [
+  { label: "Kurs", href: "/dzialy", description: "17 działów po kolei" },
+  { label: "Mapa", href: "/mapa", description: "co z czego wynika" },
+  { label: "Notatki", href: "/notatki", description: "pisane ręcznie" },
+  { label: "Zadania", href: "/zadania", description: "listy i arkusze CKE", alsoFor: "/arkusze" },
+  { label: "Matura 2027", href: "/matura-2027", description: "wszystko, co musisz wiedzieć" },
 ];

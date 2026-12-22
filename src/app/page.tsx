@@ -1,24 +1,23 @@
-import About from "@/components/About";
-import CourseFeatures from "@/components/CourseFeatures";
-import CourseRail from "@/components/CourseRail";
-import FinalCta from "@/components/FinalCta";
-import Hero from "@/components/Hero";
-import MaturaTeaser from "@/components/MaturaTeaser";
-import ThumbnailMarquee from "@/components/ThumbnailMarquee";
+import Closing from "@/components/landing/Closing";
+import Course from "@/components/landing/Course";
+import Hero from "@/components/landing/Hero";
+import MapTeaser from "@/components/landing/MapTeaser";
+import Matura from "@/components/landing/Matura";
+import Parts from "@/components/landing/Parts";
+import Statement from "@/components/landing/Statement";
+import Tomek from "@/components/landing/Tomek";
 
-// Landing page, top to bottom: the promise and the course itself, the whole
-// channel at a glance, what's inside every topic, all topics in order, the
-// exam countdown, who's behind it, and one clear next step
 export default function Home() {
   return (
     <>
       <Hero />
-      <ThumbnailMarquee />
-      <CourseFeatures />
-      <CourseRail />
-      <MaturaTeaser />
-      <About />
-      <FinalCta />
+      <Statement />
+      <Course />
+      <Parts />
+      <MapTeaser />
+      <Matura />
+      <Tomek />
+      <Closing />
     </>
   );
 }

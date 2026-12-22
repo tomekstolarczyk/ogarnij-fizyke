@@ -1,52 +1,63 @@
 import type { Metadata } from "next";
-import CourseViewSwitch from "@/components/CourseViewSwitch";
-import TopicCard from "@/components/TopicCard";
-import { topics } from "@/data/topics";
+import StartButton from "@/components/course/StartButton";
+import TopicTile from "@/components/course/TopicTile";
+import PageHeader from "@/components/ui/PageHeader";
+import { groups, topics, type Group } from "@/data/topics";
+import { lessonsOf } from "@/lib/course";
+import { pluralize } from "@/lib/polish";
 
 export const metadata: Metadata = {
-  title: "Cała fizyka · Ogarnij Fizykę",
+  title: "Kurs fizyki do matury: 17 działów po kolei",
   description:
-    "Cały kurs fizyki do matury, dział po dziale: książka, filmy, odręczne notatki i zadania z arkuszy CKE.",
+    "Cały program matury rozszerzonej z fizyki w 17 działach, od kinematyki do fizyki relatywistycznej. Filmy, notatki i zadania za darmo.",
+  alternates: { canonical: "/dzialy" },
 };
 
-// Table of contents of the course: all topics in course order, as cards
-export default function CoursePage() {
+// Width of each tile on a wide screen, in twelfths of the row. Every part of
+// the course fills its rows completely, so the tiles change size on the way.
+const widths: Record<number, string[]> = {
+  2: ["lg:col-span-6", "lg:col-span-6"],
+  3: ["lg:col-span-4", "lg:col-span-4", "lg:col-span-4"],
+  4: ["lg:col-span-3", "lg:col-span-3", "lg:col-span-3", "lg:col-span-3"],
+  5: ["lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-6", "lg:col-span-6"],
+};
+
+export default function TopicsPage() {
+  const films = topics.flatMap((topic) =>
+    lessonsOf(topic).map((video) => ({ id: video.youtubeId, title: video.title, topic: topic.slug })),
+  );
   return (
-    // isolate: the squared paper (-z-10) stays inside this block
-    <div className="relative isolate">
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 -z-10 h-136 bg-grid mask-[linear-gradient(black,transparent)]"
-      />
-
-      <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16">
-        <p className="inline-flex rounded-full bg-ink px-3 py-1 text-xs font-bold tracking-wider text-background uppercase">
-          Kurs · {topics.length} działów
+    <div className="pb-24 sm:pb-36">
+      <PageHeader title="Cały *kurs.*">
+        <p>
+          {pluralize(topics.length, "dział", "działy", "działów")} po kolei, od zera. Zielone światło znaczy, że filmy już są. Resztę
+          nagrywam.
         </p>
-        <h1 className="mt-4 font-display text-[clamp(2.6rem,7vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.045em]">
-          Cała fizyka. <span className="font-serif font-semibold tracking-[-0.02em] italic">Po kolei.</span>
-        </h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-          Cały materiał do matury, dział po dziale. W każdym dziale: filmy z teorią i zadaniami,
-          rozdział książki, odręczne notatki i lista zadań z arkuszy CKE. Idź po kolei, a niczego nie
-          zgubisz.
+        <p className="mt-8">
+          <StartButton films={films} />
         </p>
-        <div className="mt-7">
-          <CourseViewSwitch active="list" />
-        </div>
+      </PageHeader>
 
-        <ol className="mt-12 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {topics.map((topic, index) => (
-            <li key={topic.slug}>
-              <TopicCard
-                topic={topic}
-                sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-                badge={index === 0 ? "zacznij tutaj ✋" : undefined}
-              />
-            </li>
-          ))}
-        </ol>
-      </div>
+      {(Object.keys(groups) as Group[]).map((group) => {
+        const members = topics.filter((topic) => topic.group === group);
+        return (
+          <section key={group} className="container-page pt-10 sm:pt-16">
+            <div className="flex items-baseline justify-between gap-6 border-b border-line pb-4">
+              <h2 className="accent-serif text-[clamp(1.7rem,3.2vw,2.75rem)] leading-tight">{groups[group]}</h2>
+              <p className="text-[15px] text-faint">{pluralize(members.length, "dział", "działy", "działów")}</p>
+            </div>
+            {/* The lines between tiles are the list's own background showing
+                through 1 px gaps */}
+            <ul className="grid grid-cols-2 gap-px border-b border-line bg-line lg:grid-cols-12">
+              {members.map((topic, index) => (
+                <li key={topic.slug} className={`bg-background max-lg:last:odd:col-span-2 ${widths[members.length][index]}`}>
+                  <TopicTile topic={topic} isFirst={topics.indexOf(topic) < 3} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

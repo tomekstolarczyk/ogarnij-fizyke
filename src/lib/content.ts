@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Long texts of regular pages (not book chapters) live in Markdown files:
+// Long texts of pages live in Markdown files:
 //   src/content/pages/<name>.md
-// Same rules as the book: plain Markdown, "# Title" on top (hidden on the
-// page), "##" sections. Read at build time, like getChapter in book.ts.
+// Plain Markdown, "# Title" on top (hidden on the page), "##" sections.
+// Read at build time.
 const PAGES_DIR = path.join(process.cwd(), "src", "content", "pages");
 
 // Only call it with a fixed name from our own code, never with user input.
